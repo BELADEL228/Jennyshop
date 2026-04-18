@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     // 4. Configurer l'email
     const mailOptions = {
       from: `"Jenny Shop" <${process.env.VITE_GMAIL_USER}>`,
-      to: ['Jennynabede08@gmail.com', 'beleiabel8@gmail.com'],
+      to: ['lbilendo5@gmail.com', 'beleiabel8@gmail.com'],
       replyTo: email,
       subject: `[Contact] ${subject}`,
       html: `

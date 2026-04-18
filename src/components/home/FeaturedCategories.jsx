@@ -9,11 +9,11 @@ const categories = [
     slug: 'chaussures'
   },
   {
-    name: 'Maillots',
-    image: 'https://images.unsplash.com/photo-1580060839135-3a7e15f7fbcf?w=600',
-    count: 32,
-    slug: 'maillots'
-  },
+  name: 'Maillots',
+  image: '/maillots.jpg',
+  count: 32,
+  slug: 'maillots'
+},
   {
     name: 'Ballons',
     image: 'https://images.unsplash.com/photo-1519861155730-0b5fbf0dd889?w=600',

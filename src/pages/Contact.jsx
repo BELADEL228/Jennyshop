@@ -85,17 +85,17 @@ export const Contact = () => {
     {
       icon: MapPinIcon,
       title: 'Adresse',
-      content: ['National N1, Lomé, Togo', 'Marché d\'Adétikopé']
+      content: ['Dickinson,North Dakota, USA']
     },
     {
       icon: PhoneIcon,
       title: 'Téléphone',
-      content: ['+228 96 64 49 90', 'Lun-Ven: 9h-18h']
+      content: ['+1 (701) 946-6319', 'Lun-Ven: 9h-18h']
     },
     {
       icon: EnvelopeIcon,
       title: 'Email',
-      content: ['Jennynabede08@gmail.com', 'beleiabel8@gmail.com']
+      content: ['lbilendo5@gmail.com']
     },
     {
       icon: ClockIcon,
@@ -140,16 +140,16 @@ export const Contact = () => {
 
             {/* Carte Google Maps */}
             <div className="mt-6 h-48 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.557822554531!2d1.2167314387801127!3d6.321661451754261!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1023ffc287c8b66d%3A0x89633d82b01b6e6e!2zTUFSQ0jDiSBQUklOQ0lQQUwgRCdBRMOJVElLT1DDiQ!5e0!3m2!1sfr!2stg!4v1772480640782!5m2!1sfr!2stg"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                title="Carte du marché d'Adétikopé"
-                className="w-full h-full"
-              ></iframe>
+            <iframe
+  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d2725.594130435741!2d-102.79707492364614!3d46.91069997113458!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNDbCsDU0JzM4LjUiTiAxMDLCsDQ3JzQwLjIiVw!5e0!3m2!1sen!2stg!4v1776499714410!5m2!1sen!2stg"
+  width="100%"
+  height="100%"
+  style={{ border: 0 }}
+  allowFullScreen
+  loading="lazy"
+  referrerPolicy="no-referrer-when-downgrade"
+  title="Carte"
+/>
             </div>
           </div>
         </div>

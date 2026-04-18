@@ -27,7 +27,7 @@ export const Settings = () => {
     resolver: zodResolver(settingsSchema),
     defaultValues: {
       siteName: 'Jenny Shop',
-      siteEmail: 'Jennynabede08@gmail.com',
+      siteEmail: 'lbilendo5@gmail.com',
       sitePhone: '+228 90 00 00 00',
       siteAddress: 'Lomé, Togo',
       shippingCost: 2000,
@@ -59,7 +59,7 @@ export const Settings = () => {
         console.log('📦 Paramètres chargés:', data)
         reset({
           siteName: data.site_name || 'Jenny Shop',
-          siteEmail: data.site_email || 'Jennynabede08@gmail.com',
+          siteEmail: data.site_email || 'lbilendo5@gmail.com',
           sitePhone: data.site_phone || '+228 90 00 00 00',
           siteAddress: data.site_address || 'Lomé, Togo',
           shippingCost: data.shipping_cost || 2000,

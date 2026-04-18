@@ -179,10 +179,10 @@ export const Footer = () => {
               <li className="flex items-center space-x-3">
                 <EnvelopeIcon className="h-5 w-5 text-primary-400 flex-shrink-0" />
                 <a 
-                  href={`mailto:${settings?.site_email || 'Jennynabede08@gmail.com'}`} 
+                  href={`mailto:${settings?.site_email || 'lbilendo5@gmail.com'}`} 
                   className="text-gray-400 hover:text-white transition-colors"
                 >
-                  {settings?.site_email || 'Jennynabede08@gmail.com'}
+                  {settings?.site_email || 'lbilendo5@gmail.com'}
                 </a>
               </li>
               <li className="flex items-start space-x-3">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useForm } from 'react-hook-form'
@@ -22,25 +22,33 @@ export const Register = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [registeredEmail, setRegisteredEmail] = useState(null)
+  const isSubmitting = useRef(false) // ← Protection contre les doubles soumissions
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(registerSchema)
   })
 
   const onSubmit = async (data) => {
+    // Empêcher les soumissions multiples
+    if (isSubmitting.current) return
+    isSubmitting.current = true
     setLoading(true)
+    
     try {
       const { firstName, lastName, email, password } = data
       const { error } = await signUp(email, password, { firstName, lastName })
       if (error) throw error
       
-      // Succès : on stocke l'email pour afficher le message de confirmation
       setRegisteredEmail(email)
       toast.success('Inscription réussie ! Vérifiez votre boîte mail pour confirmer votre compte.')
     } catch (error) {
       toast.error(error.message || 'Échec de l\'inscription. Veuillez réessayer.')
     } finally {
       setLoading(false)
+      // Réactiver après un court délai pour permettre une éventuelle nouvelle tentative
+      setTimeout(() => {
+        isSubmitting.current = false
+      }, 2000)
     }
   }
 
@@ -99,13 +107,14 @@ export const Register = () => {
                   autoComplete="given-name"
                   className="appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors dark:bg-gray-800"
                   placeholder="Jean"
+                  disabled={loading}
                 />
                 {errors.firstName && (
                   <p className="text-red-500 text-sm mt-1">{errors.firstName.message}</p>
                 )}
               </div>
               <div>
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Nom
                 </label>
                 <input
@@ -115,6 +124,7 @@ export const Register = () => {
                   autoComplete="family-name"
                   className="appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors dark:bg-gray-800"
                   placeholder="Dupont"
+                  disabled={loading}
                 />
                 {errors.lastName && (
                   <p className="text-red-500 text-sm mt-1">{errors.lastName.message}</p>
@@ -133,6 +143,7 @@ export const Register = () => {
                 autoComplete="email"
                 className="appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors dark:bg-gray-800"
                 placeholder="jean.dupont@email.com"
+                disabled={loading}
               />
               {errors.email && (
                 <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
@@ -150,6 +161,7 @@ export const Register = () => {
                 autoComplete="new-password"
                 className="appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors dark:bg-gray-800"
                 placeholder="••••••••"
+                disabled={loading}
               />
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
@@ -167,6 +179,7 @@ export const Register = () => {
                 autoComplete="new-password"
                 className="appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors dark:bg-gray-800"
                 placeholder="••••••••"
+                disabled={loading}
               />
               {errors.confirmPassword && (
                 <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>

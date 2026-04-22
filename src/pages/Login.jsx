@@ -84,6 +84,12 @@ export const Login = () => {
                 <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
               )}
             </div>
+            // Dans votre formulaire de connexion, ajoutez :
+<div className="text-sm text-center">
+  <Link to="/forgot-password" className="font-medium text-primary-600 hover:text-primary-500">
+    Mot de passe oublié ?
+  </Link>
+</div>
           </div>
 
           <div>

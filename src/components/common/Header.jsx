@@ -139,14 +139,15 @@ export const Header = () => {
             </button>
 
             {/* Sélecteur de devise */}
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="text-sm px-2 py-1.5 sm:px-3 sm:py-2 text-gray-700 dark:text-gray-300 bg-transparent border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="XOF">FCFA</option>
-              <option value="USD">USD ($)</option>
-            </select>
+          <select
+  value={currency}
+  onChange={(e) => setCurrency(e.target.value)}
+  className="text-sm px-2 py-1.5 sm:px-3 sm:py-2 text-gray-700 dark:text-gray-300 bg-transparent border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+>
+  <option value="XOF">FCFA</option>
+  <option value="USD">USD ($)</option>
+  <option value="EUR">EUR (€)</option>   {/* ← Nouvelle ligne */}
+</select>
 
             {/* Panier desktop */}
             <Link to="/cart" className="hidden lg:block p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors relative group">

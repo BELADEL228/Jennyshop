@@ -2,7 +2,12 @@ import React, { createContext, useContext, useState, useEffect } from 'react'
 
 const CurrencyContext = createContext()
 
-const EXCHANGE_RATE = 600 // 1 USD = 600 FCFA (à ajuster selon le taux réel)
+// Taux de change (1 unité de devise étrangère = ? FCFA)
+const EXCHANGE_RATES = {
+  USD: 600,      // 1 USD = 600 FCFA
+  EUR: 655.957,  // 1 EUR = 655,957 FCFA (taux fixe avec le franc CFA)
+  XOF: 1
+}
 
 export const useCurrency = () => {
   const context = useContext(CurrencyContext)
@@ -12,8 +17,7 @@ export const useCurrency = () => {
 
 export const CurrencyProvider = ({ children }) => {
   const [currency, setCurrency] = useState(() => {
-    const saved = localStorage.getItem('preferredCurrency')
-    return saved || 'XOF' // par défaut Franc CFA
+    return localStorage.getItem('preferredCurrency') || 'XOF'
   })
 
   useEffect(() => {
@@ -21,10 +25,8 @@ export const CurrencyProvider = ({ children }) => {
   }, [currency])
 
   const convertPrice = (amountInXOF) => {
-    if (currency === 'USD') {
-      return amountInXOF / EXCHANGE_RATE
-    }
-    return amountInXOF
+    if (currency === 'XOF') return amountInXOF
+    return amountInXOF / EXCHANGE_RATES[currency]
   }
 
   const formatPrice = (amountInXOF) => {
@@ -32,7 +34,10 @@ export const CurrencyProvider = ({ children }) => {
     if (currency === 'USD') {
       return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(converted)
     }
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(converted).replace('FCFA', 'FCFA')
+    if (currency === 'EUR') {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(converted)
+    }
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(converted)
   }
 
   return (

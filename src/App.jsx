@@ -6,7 +6,7 @@ import { AuthProvider } from './contexts/AuthProvider'
 import { CartProvider } from './contexts/CartProvider'
 import { ThemeProvider } from './contexts/ThemeProvider'
 import { SettingsProvider } from './contexts/SettingsProvider'
-import { CurrencyProvider } from './contexts/CurrencyContext'  // ← AJOUTÉ
+import { CurrencyProvider } from './contexts/CurrencyContext'
 import { Header } from './components/common/Header'
 import { Footer } from './components/common/Footer'
 import { ProtectedRoute } from './components/common/ProtectedRoute'
@@ -16,6 +16,8 @@ import { ErrorBoundary } from './components/common/ErrorBoundary'
 // Pages d'authentification
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
+import { ForgotPassword } from './pages/ForgotPassword .jsx'
+import { ResetPassword } from './pages/ResetPassword.jsx'
 
 // Pages publiques
 import { Home } from './pages/Home'
@@ -66,7 +68,7 @@ function App() {
             <CartProvider>
               <ThemeProvider>
                 <SettingsProvider>
-                  <CurrencyProvider>   {/* ← AJOUTÉ ICI */}
+                  <CurrencyProvider>
                     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
                       <Toaster 
                         position="top-right"
@@ -106,6 +108,9 @@ function App() {
                           {/* ===== ROUTES D'AUTHENTIFICATION ===== */}
                           <Route path="/login" element={<Login />} />
                           <Route path="/register" element={<Register />} />
+                          {/* Ajout des routes pour mot de passe oublié */}
+                          <Route path="/forgot-password" element={<ForgotPassword />} />
+                          <Route path="/reset-password" element={<ResetPassword />} />
                           
                           {/* ===== ROUTES INFORMATIVES ===== */}
                           <Route path="/about" element={<About />} />

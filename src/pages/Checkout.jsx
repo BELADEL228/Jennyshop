@@ -7,11 +7,14 @@ import { useCart } from '../contexts/CartContext'
 import { useAuth } from '../hooks/useAuth'
 import { useSettings } from '../hooks/useSettings'
 import { usePrice } from '../hooks/usePrice'
+import { useCurrency } from '../contexts/CurrencyContext'
 import { ordersApi } from '../services/api/orders'
+import { PayPalButton } from '../components/checkout/PayPalButton'
 import { 
   BanknotesIcon,
   CheckCircleIcon,
-  ShoppingBagIcon
+  ShoppingBagIcon,
+  CreditCardIcon
 } from '@heroicons/react/24/outline'
 import toast from 'react-hot-toast'
 
@@ -31,7 +34,9 @@ export const Checkout = () => {
   const { user } = useAuth()
   const { settings } = useSettings()
   const formatPrice = usePrice()
+  const { currency } = useCurrency()
   const [loading, setLoading] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery')
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(checkoutSchema),
@@ -61,43 +66,70 @@ export const Checkout = () => {
     }
   }
 
-  const handleSubmitOrder = async (data) => {
+  const createOrderInDatabase = async (data, paymentResult = null) => {
+    const { subtotal, shipping, tax, total } = calculateTotals()
+    const orderData = {
+      user_id: user?.id,
+      items: cart.items,
+      subtotal,
+      shipping,
+      tax,
+      total,
+      shipping_address: {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        address: data.address,
+        city: data.city,
+        phone: data.phone,
+        deliveryNotes: data.deliveryNotes
+      },
+      payment_method: paymentMethod,
+      payment_status: paymentResult ? 'paid' : 'pending',
+      status: paymentResult ? 'processing' : 'pending',
+      transaction_id: paymentResult?.id || null
+    }
+    return await ordersApi.create(orderData)
+  }
+
+  const handleCashOnDelivery = async (data) => {
+    const order = await createOrderInDatabase(data)
+    clearCart()
+    toast.success('Commande confirmée avec succès!')
+    navigate(`/orders/success/${order.id}`)
+  }
+
+  const handlePayPalSuccess = async (data, captureData) => {
     setLoading(true)
     try {
-      const { subtotal, shipping, tax, total } = calculateTotals()
-      const orderData = {
-        user_id: user?.id,
-        items: cart.items,
-        subtotal,
-        shipping,
-        tax,
-        total,
-        shipping_address: {
-          firstName: data.firstName,
-          lastName: data.lastName,
-          address: data.address,
-          city: data.city,
-          phone: data.phone,
-          deliveryNotes: data.deliveryNotes
-        },
-        payment_method: 'cash_on_delivery',
-        payment_status: 'pending',
-        status: 'pending'
-      }
-
-      const order = await ordersApi.create(orderData)
+      // Après paiement PayPal réussi, on crée la commande avec statut payé
+      const order = await createOrderInDatabase(data, { id: captureData.id })
       clearCart()
-      toast.success('Commande confirmée avec succès!')
+      toast.success('Paiement PayPal réussi ! Commande confirmée.')
       navigate(`/orders/success/${order.id}`)
     } catch (error) {
-      console.error('❌ Erreur commande:', error)
-      toast.error(error.message || 'Erreur lors de la commande')
+      console.error('Erreur création commande:', error)
+      toast.error('Erreur lors de la finalisation de la commande')
     } finally {
       setLoading(false)
     }
   }
 
-  const { subtotal, shipping, tax, total, taxRate, freeShippingThreshold } = calculateTotals()
+  const handlePayPalError = (err) => {
+    toast.error('Erreur PayPal : ' + err.message)
+  }
+
+  const onSubmit = async (data) => {
+    if (paymentMethod === 'cash_on_delivery') {
+      await handleCashOnDelivery(data)
+    }
+    // PayPal est géré par le composant PayPalButton, pas par ce submit
+  }
+
+  const { total, taxRate, freeShippingThreshold, subtotal, shipping, tax } = calculateTotals()
+
+  // PayPal accepte EUR et USD. Si la devise n'est pas supportée, on désactive PayPal
+  const paypalSupported = currency === 'EUR' || currency === 'USD'
+  const paypalCurrency = paypalSupported ? currency : 'EUR' // fallback
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -109,7 +141,7 @@ export const Checkout = () => {
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Informations de livraison</h2>
             
-            <form onSubmit={handleSubmit(handleSubmitOrder)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Prénom</label>
@@ -171,26 +203,76 @@ export const Checkout = () => {
                 </div>
               </div>
 
-              {/* Mode de paiement (fixe) */}
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <BanknotesIcon className="h-8 w-8 text-green-600" />
-                  <div>
-                    <p className="font-semibold text-gray-900 dark:text-white">Paiement à la livraison</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Vous paierez en espèces à la réception de votre commande
-                    </p>
-                  </div>
+              {/* Choix du mode de paiement */}
+              <div className="border-t pt-4 mt-4">
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Mode de paiement</h3>
+                <div className="space-y-3">
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="cash_on_delivery"
+                      checked={paymentMethod === 'cash_on_delivery'}
+                      onChange={() => setPaymentMethod('cash_on_delivery')}
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500"
+                    />
+                    <BanknotesIcon className="h-5 w-5 text-gray-500" />
+                    <span className="text-gray-700 dark:text-gray-300">Paiement à la livraison (espèces)</span>
+                  </label>
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="paypal"
+                      checked={paymentMethod === 'paypal'}
+                      onChange={() => setPaymentMethod('paypal')}
+                      disabled={!paypalSupported}
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 disabled:opacity-50"
+                    />
+                    <CreditCardIcon className="h-5 w-5 text-gray-500" />
+                    <span className="text-gray-700 dark:text-gray-300">
+                      PayPal (carte bancaire, compte PayPal)
+                      {!paypalSupported && <span className="text-xs text-red-500 ml-2">(non disponible pour cette devise)</span>}
+                    </span>
+                  </label>
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading || cart.items.length === 0}
-                className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 disabled:bg-primary-300 transition-colors"
-              >
-                {loading ? 'Traitement en cours...' : `Confirmer la commande (${formatPrice(total)})`}
-              </button>
+              {/* Affichage conditionnel du bouton PayPal */}
+              {paymentMethod === 'paypal' && paypalSupported && (
+                <div className="mt-4">
+                  <PayPalButton
+                    amount={total / 100} // PayPal attend le montant en unités décimales (ex: 50.00)
+                    currency={paypalCurrency}
+                    onSuccess={(captureData) => {
+                      // captureData contient les infos de la transaction PayPal
+                      // On doit récupérer les données du formulaire pour créer la commande
+                      const formData = {
+                        firstName: document.querySelector('input[name="firstName"]').value,
+                        lastName: document.querySelector('input[name="lastName"]').value,
+                        email: document.querySelector('input[name="email"]').value,
+                        phone: document.querySelector('input[name="phone"]').value,
+                        address: document.querySelector('input[name="address"]').value,
+                        city: document.querySelector('input[name="city"]').value,
+                        deliveryNotes: document.querySelector('input[name="deliveryNotes"]').value,
+                      };
+                      handlePayPalSuccess(formData, captureData);
+                    }}
+                    onError={handlePayPalError}
+                  />
+                </div>
+              )}
+
+              {/* Bouton de validation pour le paiement à la livraison */}
+              {paymentMethod === 'cash_on_delivery' && (
+                <button
+                  type="submit"
+                  disabled={loading || cart.items.length === 0}
+                  className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 disabled:bg-primary-300 transition-colors mt-4"
+                >
+                  {loading ? 'Traitement en cours...' : `Confirmer la commande (${formatPrice(total)})`}
+                </button>
+              )}
             </form>
           </div>
         </div>
